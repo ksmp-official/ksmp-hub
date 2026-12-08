@@ -1,0 +1,18 @@
+// Pointer events support touch, pen and mouse. Only the dedicated grip captures gestures.
+export function createTaskDrag({canMove,move}) {
+ let drag=null,frame=0,suppressUntil=0;
+ const allowed=(id,status)=>canMove(id,status);
+ const targetAt=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-drop-status]');
+ function highlight(){if(!drag)return;const col=targetAt(drag.x,drag.y);const next=col&&drag.board.contains(col)&&allowed(drag.id,col.dataset.dropStatus)?col:null;if(drag.target!==next){drag.target?.classList.remove('drag-target');next?.classList.add('drag-target');drag.target=next;}}
+ function tick(){if(!drag?.active)return;if(!drag.card.isConnected||!allowed(drag.id,null)){clean();return;}const b=drag.board,r=b.getBoundingClientRect(),edge=45;let delta=0;if(drag.x<r.left+edge)delta=-9;else if(drag.x>r.right-edge)delta=9;if(delta)b.scrollLeft+=delta;highlight();frame=requestAnimationFrame(tick);}
+ function clean(){if(!drag)return;const d=drag;drag=null;cancelAnimationFrame(frame);d.target?.classList.remove('drag-target');d.card.classList.remove('drag-source');d.ghost?.remove();document.body.classList.remove('task-dragging');try{if(d.handle.hasPointerCapture(d.pointer))d.handle.releasePointerCapture(d.pointer);}catch{}if(d.active)suppressUntil=performance.now()+350;return d;}
+ document.addEventListener('pointerdown',e=>{const handle=e.target.closest('[data-task-grip]');if(!handle||!e.isPrimary||e.button!==0||drag)return;const card=handle.closest('[data-task-card]'),board=handle.closest('.pw-board'),id=card?.dataset.taskCard;if(!board||!id||!allowed(id,null))return;drag={handle,card,board,id,pointer:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,active:false};try{handle.setPointerCapture(e.pointerId);}catch{clean();}});
+ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)return;if(!drag.card.isConnected||!allowed(drag.id,null)){clean();return;}drag.x=e.clientX;drag.y=e.clientY;if(!drag.active&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<8)return;if(!drag.active){drag.active=true;drag.card.classList.add('drag-source');document.body.classList.add('task-dragging');const g=document.createElement('div');g.className='task-drag-ghost';g.textContent=drag.card.querySelector('.item-title')?.textContent||'タスク';g.setAttribute('aria-hidden','true');document.body.append(g);drag.ghost=g;frame=requestAnimationFrame(tick);}if(e.cancelable)e.preventDefault();drag.ghost.style.transform=`translate(${e.clientX+10}px,${e.clientY+12}px)`;highlight();},{passive:false});
+ document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pointer)return;if(drag.active){drag.x=e.clientX;drag.y=e.clientY;highlight();}const d=clean();if(d.active&&d.target&&d.card.isConnected&&allowed(d.id,d.target.dataset.dropStatus))move(d.id,d.target.dataset.dropStatus);});
+ for(const name of ['pointercancel','lostpointercapture'])document.addEventListener(name,e=>{if(drag?.pointer===e.pointerId)clean();});
+ window.addEventListener('blur',clean);document.addEventListener('visibilitychange',()=>{if(document.hidden)clean();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)clean();});
+ document.addEventListener('click',e=>{if(performance.now()<suppressUntil&&e.target.closest('.pw-board')){e.preventDefault();e.stopImmediatePropagation();}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-task-grip]'))e.preventDefault();});
+ document.addEventListener('change',e=>{const s=e.target.closest('[data-task-move]');if(!s)return;const id=s.closest('[data-task-card]')?.dataset.taskCard;if(s.value&&allowed(id,s.value))move(id,s.value);else s.value='';});
+ return {cancel:clean,active:()=>!!drag?.active};
+}
