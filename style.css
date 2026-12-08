@@ -75,3 +75,12 @@
 .restore-history{display:grid;gap:6px;max-height:260px;overflow:auto}.restore-history button{text-align:left}.restore-preview{border-top:1px solid var(--line,#8885);margin-top:16px;padding-top:12px}.restore-preview table{width:100%;border-collapse:collapse}.restore-preview td,.restore-preview th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line,#8885)}#restoreRoot input[type=file]{max-width:100%}#restoreRoot label{display:block;margin:12px 0}
 /* v0.28 handover */
 .ho-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.ho-head h2{margin:0}.ho-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}.ho-status>div{border:1px solid currentColor;border-radius:10px;padding:10px;display:grid;gap:5px}.ho-status span,.ho-checks small{font-size:.82rem;opacity:.8}.ho-checks{display:grid;gap:6px}.ho-checks label{display:flex;align-items:flex-start;gap:10px;padding:9px 0;margin:0}.ho-checks input{width:auto;flex-shrink:0;margin:4px 0 0;accent-color:#398f82}.ho-checks span{display:grid;gap:4px}.ho-links{display:flex;flex-wrap:wrap;gap:12px}.ho-links a{overflow-wrap:anywhere}#handoverRoot progress{width:100%;accent-color:#398f82;height:10px}#handoverRoot summary{cursor:pointer}#handoverRoot .actions{flex-wrap:wrap}
+
+/* v0.28.2 — mobile menu drag handle and swipe-to-dismiss */
+#mobileMore .more-handle{width:100%;height:28px;margin:-10px auto 0;background:transparent;opacity:1;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#mobileMore .more-handle::before{content:"";width:32px;height:4px;border-radius:4px;background:var(--muted);opacity:.45}
+#mobileMore.more-dragging[open],#mobileMore.more-settling[open]{animation:none;transform:translateY(var(--more-offset,0px))}
+#mobileMore.more-dragging[open]{transition:none}
+#mobileMore.more-dragging .more-handle{cursor:grabbing}
+#mobileMore.more-settling[open]{transition:transform .18s ease-out}
+@media(prefers-reduced-motion:reduce){#mobileMore.more-settling[open]{transition:none}}
