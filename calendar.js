@@ -1,4 +1,4 @@
-import {sources,desired,signature,metadata,isManaged,isSimple,syncOne,deleteManaged,readManaged,readOne} from './calendar-sync.js?v=0.12.1';
+import {sources,desired,signature,metadata,isManaged,isSimple,syncOne,deleteManaged,readManaged,readOne} from './calendar-sync.js?v=0.13.5.1';
 const CALENDAR_ID='5ad709db4a90b461902c6474d00272f29cd2720948ec9a4534cbf1c42a961ecb@group.calendar.google.com';
 const CLIENT_ID='156696375529-9kaf9vnq3misuqhvb320jnhg6flajcs9.apps.googleusercontent.com';
 const READ_SCOPE='https://www.googleapis.com/auth/calendar.events.readonly';
