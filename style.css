@@ -84,3 +84,6 @@
 #mobileMore.more-dragging .more-handle{cursor:grabbing}
 #mobileMore.more-settling[open]{transition:transform .18s ease-out}
 @media(prefers-reduced-motion:reduce){#mobileMore.more-settling[open]{transition:none}}
+
+/* Application release updates, separate from workspace sync. */
+.app-update-banner[hidden],.app-update-banner [hidden],.app-update-settings [hidden]{display:none!important}.app-update-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 24px 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--accent-soft);color:var(--ink)}.app-update-banner>div{min-width:0;display:grid;gap:3px}.app-update-banner small,.app-update-settings small{display:block;color:var(--muted);overflow-wrap:anywhere}.app-update-banner button{flex-shrink:0;background:var(--panel);color:var(--ink);border-color:var(--border);font-weight:600}.app-update-settings{display:grid;gap:6px;margin:10px 0}.app-update-settings button{justify-self:start}.cloud-locked .app-update-banner{display:none!important}@media(max-width:760px){.app-update-banner{margin:10px 15px 0;padding:10px;gap:8px;font-size:13px}.app-update-banner button{padding:8px;white-space:nowrap;font-size:13px}}
