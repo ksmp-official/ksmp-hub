@@ -1,5 +1,5 @@
 // PKCE callback errors are surfaced without displaying credentials or callback URLs.
-const marker='ksmp-production-auth-pending';
+const marker='ksmp-prod-auth-pending';
 const safeCode=v=>typeof v==='string'&&/^[a-zA-Z0-9_]{1,80}$/.test(v)?v:'';
 function issue(stage,err,help){const code=safeCode(err?.code)||safeCode(err?.name);return new Error(stage+(code?'（'+code+'）':'')+'：'+help);}
 export async function sessionAfterRedirect(auth,env){

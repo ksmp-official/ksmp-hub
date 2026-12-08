@@ -1,10 +1,11 @@
-// Production calendar synchronization. No background worker or additional database schema.
+import {isDemoId} from './demo-data.js?v=0.28';
+// Development calendar synchronization. No background worker or additional database schema.
 const TZ='Asia/Tokyo';
 export const MARKER='ksmp-prod-sync-v1';
 const day=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s;};
 const nextDay=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);};
 const time=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
-export function sources(data){return ['projects','calendar'].flatMap(kind=>(data?.[kind]||[]).map(x=>({kind,key:kind+':'+x.id,item:x})));}
+export function sources(data){return ['projects','calendar'].flatMap(kind=>(data?.[kind]||[]).filter(x=>!isDemoId(x.id)&&!isDemoId(x.project)).map(x=>({kind,key:kind+':'+x.id,item:x})));}
 export function desired(source){const {kind,item:x}=source;if(!day(x.date))throw Error('開催日・日付を設定してください。');if(!String(x.name||'').trim())throw Error('予定名が空です。');if(source.key.length>512)throw Error('連携IDが長すぎます。');const end=kind==='calendar'&&x.endDate?x.endDate:x.date;if(!day(end)||end<x.date)throw Error('終了日を確認してください。');const common={summary:String(x.name).trim(),location:String(x.place||'')};if(kind==='projects'||!x.time&&!x.endTime)return {...common,start:{date:x.date},end:{date:nextDay(end)}};if(!time(x.time)||!time(x.endTime)||end+'T'+x.endTime<=x.date+'T'+x.time)throw Error('開始・終了時刻を両方設定してください。');return {...common,start:{dateTime:x.date+'T'+x.time+':00+09:00',timeZone:TZ},end:{dateTime:end+'T'+x.endTime+':00+09:00',timeZone:TZ}};}
 export function signature(e){const when=v=>v?.date?'d:'+v.date:v?.dateTime?'t:'+Date.parse(v.dateTime):'';return JSON.stringify([e.summary||'',e.location||'',when(e.start),when(e.end)]);}
 async function hash(s){const a=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(a),b=>b.toString(16).padStart(2,'0')).join('');}
